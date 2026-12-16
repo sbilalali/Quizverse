@@ -44,7 +44,9 @@ The included `render.yaml` sets everything up on [Render](https://render.com):
 
 1. Sign in to Render with GitHub.
 2. Choose **New**, then **Blueprint**, and pick this repository.
-3. Check the price and confirm. Render builds the game and shows its public address.
+3. Confirm. Render builds the game and shows its public address.
+
+It uses the free plan, so accounts, scores and new quizzes are wiped whenever the server restarts. `render.yaml` explains how to switch to a paid plan that keeps them.
 
 Each upload to the `main` branch restarts the site for a few seconds and ends any games being played.
 
