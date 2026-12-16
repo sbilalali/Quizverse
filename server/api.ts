@@ -200,6 +200,11 @@ on('POST', '/upload', true, ({ uid, body }) => {
 
 export const readToken = (req: IncomingMessage) => /(?:^|;\s*)qv=([\w-]+)/.exec(req.headers.cookie ?? '')?.[1];
 /** Cross-site pages must not be able to act as the signed-in player. */
+/** Behind a host's proxy every socket has the proxy's address, so TRUST_PROXY=1 reads the visitor's from its headers. Leave it unset otherwise: visitors could fake them. */
+const clientIp = (req: IncomingMessage) => {
+  const h = req.headers, real = process.env.TRUST_PROXY ? String(h['cf-connecting-ip'] ?? String(h['x-forwarded-for'] ?? '').split(',')[0]).trim().slice(0, 64) : '';
+  return real || (req.socket.remoteAddress ?? '');
+};
 export const sameOrigin = (req: IncomingMessage) => { const o = req.headers.origin; if (!o) return true; try { return new URL(o).host === req.headers.host; } catch { return false; } };
 
 export async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL) {
@@ -215,7 +220,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, url: 
     for (const [m, re, auth, h] of routes) {
       const hit = re.exec(url.pathname); if (!hit) continue; known = true; if (m !== req.method) continue;
       if (auth && !uid) throw new HttpError(401, 'Please sign in first.');
-      return send(200, await h({ uid, body, query: url.searchParams, params: hit.slice(1).map(decodeURIComponent), token, ip: req.socket.remoteAddress ?? '', res }));
+      return send(200, await h({ uid, body, query: url.searchParams, params: hit.slice(1).map(decodeURIComponent), token, ip: clientIp(req), res }));
     }
     throw new HttpError(known ? 405 : 404, 'Not found.');
   } catch (e) {

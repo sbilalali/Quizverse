@@ -40,7 +40,15 @@ Restart the server afterwards. Never share `.env`.
 
 ## Play with friends elsewhere
 
-Put this folder on a host that runs Node all the time, keeps a disk and allows WebSockets. Use `npm run build` then `npm start`, set `PORT` if the host needs it, point `DATA_DIR` at the permanent disk, and serve it over HTTPS.
+The included `render.yaml` sets everything up on [Render](https://render.com):
+
+1. Sign in to Render with GitHub.
+2. Choose **New**, then **Blueprint**, and pick this repository.
+3. Check the price and confirm. Render builds the game and shows its public address.
+
+Each upload to the `main` branch restarts the site for a few seconds and ends any games being played.
+
+On another host, run Node all the time with a saved disk and WebSockets. Use `npm run build` then `npm start`, set `PORT` if the host needs it, point `DATA_DIR` at the saved disk, and serve it over HTTPS with `COOKIE_SECURE=1`. Set `TRUST_PROXY=1` only if the host sits in front of the server and sets `X-Forwarded-For`.
 
 ## Good to know
 
